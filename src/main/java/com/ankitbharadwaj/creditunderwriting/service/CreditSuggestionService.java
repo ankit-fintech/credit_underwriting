@@ -3,6 +3,7 @@ import com.ankitbharadwaj.creditunderwriting.dto.CreditSuggestionResponse;
 import com.ankitbharadwaj.creditunderwriting.dto.LoanApplicationRequest;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 
 @Service
@@ -12,6 +13,7 @@ public class CreditSuggestionService {
     private static final BigDecimal PROCESSING_FEE_CAP_PERCENT = new BigDecimal("0.01"); // 1% benchmark
     private static final int MIN_COOLING_OFF_DAYS = 3;
     private static final BigDecimal RP_MATERIALITY_THRESHOLD = new BigDecimal("50000000"); // ₹5 Crore
+
     public CreditSuggestionResponse getCreditSuggestion(LoanApplicationRequest request) {
 
         if (request.getHouseholdDataObject().getAnnualHouseHoldIncome().compareTo(MAX_MFI_ANNUAL_INCOME) > 0) {
@@ -19,11 +21,11 @@ public class CreditSuggestionService {
         }
         BigDecimal monthlyIncome = request.getHouseholdDataObject().getMonthlyFamilyIncome();
         BigDecimal existingObligations = request.getIndebtednessDataObject().getExistingMonthlyEmi();
-        BigDecimal estimatedNewEmi = new BigDecimal(calculateEmi((request.getLoanDataObject().getLoanAmount()).doubleValue(),request.getLoanDataObject().getInterestRate(),request.getLoanDataObject().getTenure().intValue()));
+        BigDecimal estimatedNewEmi = new BigDecimal(calculateEmi((request.getLoanDataObject().getLoanAmount()).doubleValue(), request.getLoanDataObject().getInterestRate(), request.getLoanDataObject().getTenure().intValue()));
 
         BigDecimal totalDebtBurden = existingObligations.add(estimatedNewEmi);
         BigDecimal maxAllowableDebt = monthlyIncome.multiply(FOIR_LIMIT_PERCENT);
-        BigDecimal estimatedFoir = (totalDebtBurden.divide(maxAllowableDebt)).multiply(new BigDecimal(100));
+        BigDecimal estimatedFoir = (totalDebtBurden.divide(maxAllowableDebt)).multiply(new BigDecimal(100)).round(MathContext.DECIMAL32);
         if (totalDebtBurden.compareTo(maxAllowableDebt) > 0) {
             return new CreditSuggestionResponse("REJECT", "Capacity Violation: Total EMI exceeds 50% of Monthly Household Income.");
         }
@@ -36,7 +38,7 @@ public class CreditSuggestionService {
             }
             return new CreditSuggestionResponse("REFER", "Related Party: Route to Competent Authority per Board-Approved RP Policy.");
         }
-        if(!request.getLoanDataObject().getCollateralFree()){
+        if (!request.getLoanDataObject().getCollateralFree()) {
             return new CreditSuggestionResponse("REJECT", "MFI Loan Should be Collateral Free");
         }
 
@@ -65,13 +67,34 @@ public class CreditSuggestionService {
         if (!request.getVerificationDataObject().getGeoTagMatch()) {
             return new CreditSuggestionResponse("REFER", "Verification Required: Geo-tag mismatch for primary residence.");
         }
+        if ((request.getIndebtednessDataObject().getOutstandingPrincipal() + (request.getLoanDataObject().getLoanAmount().longValue())) > 200000) {
+            return new CreditSuggestionResponse("REJECT", "Total Outstanding Amount (Including loan amount) should not be more than 2 lakh");
+        }
+        if (request.getIndebtednessDataObject().getActiveMfiLoanCount() > 2) {
+            return new CreditSuggestionResponse("REJECT", "Number of active MFI Accounts should not be more than 3 ");
+
+        }
+        if (request.getComplianceDataObject().getPrepaymentPenalty() > 0) {
+            return new CreditSuggestionResponse("REJECT", "Pre-Payment Penalty should be Zero");
+        }
+        if (request.getComplianceDataObject().getApr() == null) {
+            return new CreditSuggestionResponse("REJECT", "APR should be written in KFS");
+        }
+        if (!(request.getLoanDataObject().getRepaymentFrequency().equalsIgnoreCase("WEEKLY")
+                || request.getLoanDataObject().getRepaymentFrequency().equalsIgnoreCase("FORTNIGHTLY")
+                || request.getLoanDataObject().getRepaymentFrequency().equalsIgnoreCase("MONTHLY"))) {
+            return new CreditSuggestionResponse("REJECT", "Repayment Frequency should be Weekly, Fortnightly or Monthly");
+        }
+
         StringBuilder auditReport = new StringBuilder();
         auditReport.append("VERIFIED_APPROVE: ");
-        auditReport.append("[ELIGIBILITY] Annual HouseHold Income ₹").append(request.getHouseholdDataObject().getAnnualHouseHoldIncome()).append(" is within ₹3L limit. ");
-        auditReport.append("[CAPACITY] Total Household Debt-to-Income ratio validated at ").append(estimatedFoir).append("%, complying with RBI 50% mandate. ");
-        auditReport.append("[TRANSPARENCY] Key Fact Statement (KFS) issued and signed. ");
-        auditReport.append("[RISK] No Related Party conflicts or Negative List matches identified. ");
-        auditReport.append("[TERMS] 0% Pre-payment penalty and 3-day Cooling-off period applied.");
+        auditReport.append("[ELIGIBILITY] Annual Household Income ₹").append(request.getHouseholdDataObject().getAnnualHouseHoldIncome()).append(" (Limit: ₹3L). ");
+        auditReport.append("[CAPACITY] FOIR validated at ").append(estimatedFoir).append("% (Limit: 50%). ");
+        auditReport.append("[INDEBTEDNESS] Total exposure ₹").append(request.getIndebtednessDataObject().getOutstandingPrincipal() + request.getLoanDataObject().getLoanAmount().longValue()).append(" across ").append(request.getIndebtednessDataObject().getActiveMfiLoanCount() + 1).append(" lenders is within RBI/SRO 2026 limits. ");
+        auditReport.append("[TRANSPARENCY] KFS accepted with APR disclosure; Processing Fee within 1% cap. ");
+        auditReport.append("[PRODUCT] Repayment frequency set to ").append(request.getLoanDataObject().getRepaymentFrequency()).append(" on a collateral-free basis. ");
+        auditReport.append("[RISK] No defaults in 12 months, No Related Party conflicts, and Geo-tag verified. ");
+        auditReport.append("[TERMS] 0% Pre-payment penalty and ").append(request.getComplianceDataObject().getCoolingOffDays()).append("-day Cooling-off period compliant.");
 
         return new CreditSuggestionResponse("APPROVE", auditReport.toString());
     }
