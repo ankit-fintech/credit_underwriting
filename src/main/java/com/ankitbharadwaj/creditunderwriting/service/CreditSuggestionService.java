@@ -36,6 +36,9 @@ public class CreditSuggestionService {
             }
             return new CreditSuggestionResponse("REFER", "Related Party: Route to Competent Authority per Board-Approved RP Policy.");
         }
+        if(!request.getLoanDataObject().getCollateralFree()){
+            return new CreditSuggestionResponse("REJECT", "MFI Loan Should be Collateral Free");
+        }
 
         // 4. PRICING & TRANSPARENCY: KFS & Processing Fee
         // KFS must be valid for at least 3 working days for tenors >= 7 days.
