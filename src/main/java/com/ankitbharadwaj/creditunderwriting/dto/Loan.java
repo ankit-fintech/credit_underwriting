@@ -11,6 +11,18 @@ public class Loan {
     private Long tenure;
     private String repaymentFrequency;
 
+    public Loan(Double interestRate, BigDecimal loanAmount, String purpose, Boolean isCollateralFree, Long tenure, String repaymentFrequency) {
+        this.interestRate = interestRate;
+        this.loanAmount = loanAmount;
+        this.purpose = purpose;
+        this.isCollateralFree = isCollateralFree;
+        this.tenure = tenure;
+        this.repaymentFrequency = repaymentFrequency;
+    }
+
+    public Loan() {
+    }
+
     public Double getInterestRate() {
         return interestRate;
     }

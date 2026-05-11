@@ -28,7 +28,7 @@ public class CreditSuggestionController {
      * Entry point for Loan Underwriting.
      * Receives application data and returns an Audit-Ready decision suggestion.
      */
-    @PostMapping("/evaluate")
+    @PostMapping(value = "/evaluate", consumes = "application/json")
     public ResponseEntity<CreditSuggestionResponse> evaluateLoan( @RequestBody LoanApplicationRequest request) {
 
         // Log the incoming request for Audit Trail (Optional but recommended)

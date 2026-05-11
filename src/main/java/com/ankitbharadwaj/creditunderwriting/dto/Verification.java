@@ -6,6 +6,16 @@ public class Verification {
     private String fieldVisitRemarks;
     private Boolean geoTagMatch;
 
+    public Verification() {
+    }
+
+    public Verification(Boolean isAddressVerified, Boolean isOvdVerified, String fieldVisitRemarks, Boolean geoTagMatch) {
+        this.isAddressVerified = isAddressVerified;
+        this.isOvdVerified = isOvdVerified;
+        this.fieldVisitRemarks = fieldVisitRemarks;
+        this.geoTagMatch = geoTagMatch;
+    }
+
     public Boolean getAddressVerified() {
         return isAddressVerified;
     }

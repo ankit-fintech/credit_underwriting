@@ -9,6 +9,16 @@ public class Application {
     private String applicationNumber;
     private String loanType; // Microfinance or Individual
 
+    public Application(OffsetDateTime createdAt, Boolean isTopUp, String applicationNumber, String loanType) {
+        this.createdAt = createdAt;
+        this.isTopUp = isTopUp;
+        this.applicationNumber = applicationNumber;
+        this.loanType = loanType;
+    }
+
+    public Application() {
+    }
+
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }

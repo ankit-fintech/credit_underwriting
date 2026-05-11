@@ -11,6 +11,18 @@ public class Indebtedness {
     private BigDecimal existingMonthlyEmi;
     private Long outstandingPrincipal;
 
+    public Indebtedness(Boolean isDefaultInLast12Months, Long activeMfiLoanCount, String accountAggregatorId, Long creditScore, BigDecimal existingMonthlyEmi, Long outstandingPrincipal) {
+        this.isDefaultInLast12Months = isDefaultInLast12Months;
+        this.activeMfiLoanCount = activeMfiLoanCount;
+        this.accountAggregatorId = accountAggregatorId;
+        this.creditScore = creditScore;
+        this.existingMonthlyEmi = existingMonthlyEmi;
+        this.outstandingPrincipal = outstandingPrincipal;
+    }
+
+    public Indebtedness() {
+    }
+
     public Boolean getDefaultInLast12Months() {
         return isDefaultInLast12Months;
     }

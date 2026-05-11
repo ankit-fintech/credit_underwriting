@@ -12,6 +12,18 @@ public class Compliance {
     private BigDecimal processingFee;
     private Boolean isKfsAccepted;
 
+    public Compliance(Long insurancePremium, Double apr, Long coolingOffDays, Long prepaymentPenalty, BigDecimal processingFee, Boolean isKfsAccepted) {
+        this.insurancePremium = insurancePremium;
+        this.apr = apr;
+        this.coolingOffDays = coolingOffDays;
+        this.prepaymentPenalty = prepaymentPenalty;
+        this.processingFee = processingFee;
+        this.isKfsAccepted = isKfsAccepted;
+    }
+
+    public Compliance() {
+    }
+
     public Long getInsurancePremium() {
         return insurancePremium;
     }

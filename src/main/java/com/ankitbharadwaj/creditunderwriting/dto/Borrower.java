@@ -8,6 +8,17 @@ public class Borrower {
     private String customerId;
     private Long age;
 
+    public Borrower(Boolean negativeListMatch, Boolean isRelatedParty, String gender, String customerId, Long age) {
+        this.negativeListMatch = negativeListMatch;
+        this.isRelatedParty = isRelatedParty;
+        this.gender = gender;
+        this.customerId = customerId;
+        this.age = age;
+    }
+
+    public Borrower() {
+    }
+
     public Boolean getNegativeListMatch() {
         return negativeListMatch;
     }

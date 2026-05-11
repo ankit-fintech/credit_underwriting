@@ -10,4 +10,20 @@ public class CreditSuggestionResponse {
         this.suggestion = suggestion;
         this.reason = reason;
     }
+
+    public String getSuggestion() {
+        return suggestion;
+    }
+
+    public void setSuggestion(String suggestion) {
+        this.suggestion = suggestion;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
 }
