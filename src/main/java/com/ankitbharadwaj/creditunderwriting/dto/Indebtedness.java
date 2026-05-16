@@ -27,9 +27,9 @@ public class Indebtedness {
 
     @NotNull(message = "Outstanding principal is required")
     @Min(value = 0, message = "Outstanding principal cannot be negative")
-    private Long outstandingPrincipal;
+    private BigDecimal outstandingPrincipal;
 
-    public Indebtedness(Boolean isDefaultInLast12Months, Long activeMfiLoanCount, String accountAggregatorId, Long creditScore, BigDecimal existingMonthlyEmi, Long outstandingPrincipal) {
+    public Indebtedness(Boolean isDefaultInLast12Months, Long activeMfiLoanCount, String accountAggregatorId, Long creditScore, BigDecimal existingMonthlyEmi, BigDecimal outstandingPrincipal) {
         this.isDefaultInLast12Months = isDefaultInLast12Months;
         this.activeMfiLoanCount = activeMfiLoanCount;
         this.accountAggregatorId = accountAggregatorId;
@@ -61,7 +61,7 @@ public class Indebtedness {
         return existingMonthlyEmi;
     }
 
-    public Long getOutstandingPrincipal() {
+    public BigDecimal getOutstandingPrincipal() {
         return outstandingPrincipal;
     }
 }
