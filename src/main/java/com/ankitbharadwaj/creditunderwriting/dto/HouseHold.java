@@ -1,7 +1,7 @@
 package com.ankitbharadwaj.creditunderwriting.dto;
 
 
-import javax.validation.constraints.*;
+import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 public class HouseHold {

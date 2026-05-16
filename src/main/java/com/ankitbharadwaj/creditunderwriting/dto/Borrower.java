@@ -1,7 +1,7 @@
 package com.ankitbharadwaj.creditunderwriting.dto;
 
 
-import javax.validation.constraints.*;
+import jakarta.validation.constraints.*;
 
 public class Borrower {
     @NotNull(message = "Negative list match status is required")

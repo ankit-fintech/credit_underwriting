@@ -2,7 +2,7 @@ package com.ankitbharadwaj.creditunderwriting.dto;
 
 
 import javax.swing.plaf.basic.BasicIconFactory;
-import javax.validation.constraints.*;
+import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 public class Compliance {
