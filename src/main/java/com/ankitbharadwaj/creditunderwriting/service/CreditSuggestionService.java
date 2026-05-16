@@ -2,10 +2,12 @@ package com.ankitbharadwaj.creditunderwriting.service;
 import com.ankitbharadwaj.creditunderwriting.dto.CreditSuggestionResponse;
 import com.ankitbharadwaj.creditunderwriting.dto.LoanApplicationRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
-
+@Validated
 @Service
 public class CreditSuggestionService {
     private static final BigDecimal MAX_MFI_ANNUAL_INCOME = new BigDecimal("300000");
@@ -21,11 +23,13 @@ public class CreditSuggestionService {
         }
         BigDecimal monthlyIncome = request.getHouseholdDataObject().getMonthlyFamilyIncome();
         BigDecimal existingObligations = request.getIndebtednessDataObject().getExistingMonthlyEmi();
-        BigDecimal estimatedNewEmi = new BigDecimal(calculateEmi((request.getLoanDataObject().getLoanAmount()).doubleValue(), request.getLoanDataObject().getInterestRate(), request.getLoanDataObject().getTenure().intValue()));
+        BigDecimal estimatedNewEmi = new BigDecimal(calculateEmi((request.getLoanDataObject().getLoanAmount()).doubleValue(), request.getLoanDataObject().getInterestRate(), request.getLoanDataObject().getTenure().intValue())).round(MathContext.DECIMAL32);
 
-        BigDecimal totalDebtBurden = existingObligations.add(estimatedNewEmi);
-        BigDecimal maxAllowableDebt = monthlyIncome.multiply(FOIR_LIMIT_PERCENT);
-        BigDecimal estimatedFoir = (totalDebtBurden.divide(maxAllowableDebt)).multiply(new BigDecimal(100)).round(MathContext.DECIMAL32);
+        BigDecimal totalDebtBurden = existingObligations.add(estimatedNewEmi).round(MathContext.DECIMAL32);
+        BigDecimal maxAllowableDebt = monthlyIncome.multiply(FOIR_LIMIT_PERCENT).round(MathContext.DECIMAL32);
+        BigDecimal estimatedFoir = (totalDebtBurden.divide(maxAllowableDebt, RoundingMode.HALF_UP))
+                .multiply(new BigDecimal(100))
+                .round(MathContext.DECIMAL32);
         if (totalDebtBurden.compareTo(maxAllowableDebt) > 0) {
             return new CreditSuggestionResponse("REJECT", "Capacity Violation: Total EMI exceeds 50% of Monthly Household Income.");
         }

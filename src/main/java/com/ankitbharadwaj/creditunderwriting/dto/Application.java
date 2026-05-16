@@ -1,13 +1,24 @@
 package com.ankitbharadwaj.creditunderwriting.dto;
 
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.PastOrPresent;
 import java.time.OffsetDateTime;
 
 public class Application {
+    @NotNull(message = "Creation timestamp is required")
+    @PastOrPresent(message = "Creation timestamp cannot be in the future")
     private OffsetDateTime createdAt;
+
+    @NotNull(message = "Top-up status indicator is required")
     private Boolean isTopUp;
+
+    @NotBlank(message = "Application number cannot be blank")
     private String applicationNumber;
-    private String loanType; // Microfinance or Individual
+
+    @NotBlank(message = "Loan type cannot be blank")
+    private String loanType;
 
     public Application(OffsetDateTime createdAt, Boolean isTopUp, String applicationNumber, String loanType) {
         this.createdAt = createdAt;

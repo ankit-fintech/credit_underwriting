@@ -29,7 +29,7 @@ public class CreditSuggestionController {
      * Receives application data and returns an Audit-Ready decision suggestion.
      */
     @PostMapping(value = "/evaluate", consumes = "application/json")
-    public ResponseEntity<CreditSuggestionResponse> evaluateLoan( @RequestBody LoanApplicationRequest request) {
+    public ResponseEntity<CreditSuggestionResponse> evaluateLoan( @Valid @RequestBody LoanApplicationRequest request) {
 
         // Log the incoming request for Audit Trail (Optional but recommended)
         System.out.println("Processing Underwriting for Application: " + request.getApplicationDataObject().getApplicationNumber());

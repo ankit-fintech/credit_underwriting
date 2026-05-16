@@ -1,9 +1,22 @@
 package com.ankitbharadwaj.creditunderwriting.dto;
 
+import javax.validation.constraints.AssertTrue;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
+
 public class Verification {
+    @NotNull(message = "Address verification status is required")
+    @AssertTrue(message = "Address must be verified to proceed")
     private Boolean isAddressVerified;
-    private Boolean isOvdVerified; // officially valid document
+
+    @NotNull(message = "OVD verification status is required")
+    @AssertTrue(message = "Officially Valid Document (OVD) must be verified to proceed")
+    private Boolean isOvdVerified;
+
+    @Size(max = 500, message = "Field visit remarks cannot exceed 500 characters")
     private String fieldVisitRemarks;
+
+    @NotNull(message = "Geo-tag match status is required")
     private Boolean geoTagMatch;
 
     public Verification() {
