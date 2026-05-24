@@ -11,6 +11,10 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.util.ContentCachingRequestWrapper;
+import org.springframework.web.util.ContentCachingResponseWrapper;
+
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 
 @Component
@@ -50,8 +54,27 @@ public class ApiSecurityInterceptor implements HandlerInterceptor {
             log.setTimestamp(timestamp);
             log.setHttpStatus(response.getStatus());
 
-            log.setRequestBody("URI: " + request.getRequestURI() + " | Method: " + request.getMethod());
-            log.setResponseBody(ex != null ? "Exception: " + ex.getMessage() : "Status: " + response.getStatus());
+            // Extract Request JSON Body
+            String requestJson = "";
+            if (request instanceof ContentCachingRequestWrapper requestWrapper) {
+                byte[] buf = requestWrapper.getContentAsByteArray();
+                if (buf.length > 0) {
+                    requestJson = new String(buf, StandardCharsets.UTF_8);
+                }
+            }
+
+            // Extract Response JSON Body
+            String responseJson = "";
+            if (response instanceof ContentCachingResponseWrapper responseWrapper) {
+                byte[] buf = responseWrapper.getContentAsByteArray();
+                if (buf.length > 0) {
+                    responseJson = new String(buf, StandardCharsets.UTF_8);
+                }
+            }
+
+            // Save metadata alongside the actual JSON contents
+            log.setRequestBody(requestJson.isEmpty() ? "URI: " + request.getRequestURI() : requestJson);
+            log.setResponseBody(ex != null ? "Exception: " + ex.getMessage() : (responseJson.isEmpty() ? "Status: " + response.getStatus() : responseJson));
 
             apiLogRepository.save(log);
         }
