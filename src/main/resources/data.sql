@@ -1,1 +1,0 @@
-INSERT INTO API_KEYS (CLIENT_KEY, CLIENT_NAME, ACTIVE) VALUES ('mfi-secure-key-12345', 'MFI Internal Portal', true);
